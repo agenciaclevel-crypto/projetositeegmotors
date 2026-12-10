@@ -79,7 +79,8 @@ export default async function Feirao() {
         marca: v.marca,
         nome: `${v.marca} ${v.modelo}`,
         versao: v.versao,
-        ano: `${v.ano_fabricacao}/${v.ano_modelo}`,
+        // Carro cadastrado sem ano de fabricação (0) mostra só o ano-modelo.
+        ano: v.ano_fabricacao > 0 ? `${v.ano_fabricacao}/${v.ano_modelo}` : String(v.ano_modelo),
         km: formatKm(v.km),
         cambio: v.cambio,
         preco: brl(v.preco),
