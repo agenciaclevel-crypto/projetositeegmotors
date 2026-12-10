@@ -6,6 +6,7 @@ import { criarLead } from "@/lib/supabase";
 import { eventoLead } from "@/lib/rastreio";
 import { CRM_ATENDIMENTO, FEIRAO, feiraoEncerrado } from "@/lib/feirao";
 import { EVENTO_CARRO } from "@/components/VitrineFeirao";
+import ChatFeirao, { type RespostaCrm } from "@/components/ChatFeirao";
 
 type Opcao = { id: string; nome: string; preco?: string; foto?: string | null };
 
@@ -48,6 +49,8 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
   const [estado, setEstado] = useState<"parado" | "enviando" | "ok" | "erro">("parado");
   const [encerrado, setEncerrado] = useState(false);
   const abertoEm = useRef(0);
+  // Resposta do CRM ao cadastro: com ela a conversa com a IA abre aqui mesmo.
+  const [crmInicio, setCrmInicio] = useState<RespostaCrm | null>(null);
 
   useEffect(() => {
     abertoEm.current = Date.now();
@@ -126,7 +129,7 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
     }).then(async (r) => {
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) throw new Error(j?.erro ?? `http_${r.status}`);
-      return j;
+      return j as RespostaCrm;
     });
 
     const [site, crm] = await Promise.allSettled([noSite, noCrm]);
@@ -135,10 +138,16 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
 
     if (site.status === "fulfilled" || crm.status === "fulfilled") {
       eventoLead({ nome: FEIRAO.nome, categoria: "feirao" });
+      if (crm.status === "fulfilled") setCrmInicio(crm.value);
       setEstado("ok");
     } else {
       setEstado("erro");
     }
+  }
+
+  // O CRM respondeu: a IA da loja continua a conversa e marca a visita.
+  if (estado === "ok" && crmInicio?.mensagens?.length) {
+    return <ChatFeirao primeiroNome={nome.trim().split(" ")[0]} telefone={telefone.trim()} inicio={crmInicio} />;
   }
 
   if (estado === "ok") {
@@ -171,7 +180,7 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
     <div data-formulario="feirao" className="relative overflow-hidden rounded-lg border border-ouro/40 bg-card p-5 shadow-[0_24px_70px_rgba(0,0,0,.5)] sm:p-7">
       <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: OURO }} />
       <p className="font-[family-name:var(--fonte-feirao)] italic uppercase text-[30px] font-black leading-none">Garanta sua <span className="text-ouro">condição exclusiva</span></p>
-      <p className="mb-5 mt-2 text-xs text-inkDim">Cadastro rápido. A loja confirma seu horário pelo WhatsApp.</p>
+      <p className="mb-5 mt-2 text-xs text-inkDim">Cadastro rápido. Você já escolhe o horário da visita aqui mesmo.</p>
 
       {/* armadilha de robô: invisível para pessoas */}
       <input
