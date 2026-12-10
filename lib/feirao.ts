@@ -5,7 +5,8 @@
  * cadastro da página entra nos DOIS lugares:
  *   - no banco deste site (leads), como qualquer lead do site;
  *   - no CRM, pela função pública atendimento-loja (modo "evento"), que grava o
- *     lead ligado ao evento e avisa o gestor por e-mail.
+ *     lead ligado ao evento; a IA da loja responde na própria página
+ *     (components/ChatFeirao.tsx) e marca a visita nos dias do feirão.
  * As condições abaixo são as aprovadas no CRM em 10/12/2026. Mudou a condição
  * lá, mude aqui também.
  */
