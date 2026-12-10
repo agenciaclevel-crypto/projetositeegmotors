@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, MessageCircle, Phone } from "lucide-react";
 import type { Loja } from "@/lib/supabase";
 import { linkWhatsApp, digitosNacionais, formatarTelefone } from "@/lib/supabase";
+import { feiraoEncerrado } from "@/lib/feirao";
 
 const NAV = [
   { href: "/", label: "Estoque" },
@@ -19,6 +20,11 @@ export default function Header({ loja }: { loja: Loja }) {
   const [aberto, setAberto] = useState(false);
   const [rolando, setRolando] = useState(false);
   const caminho = usePathname();
+  // "Feirão" aparece no menu até o fim do evento (decidido no navegador, pra
+  // página estática não ficar com o link depois que acabar).
+  const [comFeirao, setComFeirao] = useState(false);
+  useEffect(() => setComFeirao(!feiraoEncerrado()), []);
+  const nav = comFeirao ? [{ href: "/feirao", label: "Feirão" }, ...NAV] : NAV;
 
   // Enquanto a página rola, a logo encolhe (some o "Motors", fica só o "EG");
   // ao parar de rolar, volta ao tamanho completo.
@@ -71,9 +77,9 @@ export default function Header({ loja }: { loja: Loja }) {
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex">
-          {NAV.map((i) => (
+          {nav.map((i) => (
             <Link key={i.href} href={i.href}
-              className={`text-sm font-medium transition-colors ${caminho === i.href ? "text-ink" : "text-inkDim hover:text-ink"}`}>
+              className={`text-sm font-medium transition-colors ${caminho === i.href ? "text-ink" : i.href === "/feirao" ? "text-ouro hover:text-ouroClaro" : "text-inkDim hover:text-ink"}`}>
               {i.label}
             </Link>
           ))}
@@ -100,9 +106,9 @@ export default function Header({ loja }: { loja: Loja }) {
 
       {aberto && (
         <nav className="border-t border-linha bg-bg1 md:hidden">
-          {NAV.map((i) => (
+          {nav.map((i) => (
             <Link key={i.href} href={i.href} onClick={() => setAberto(false)}
-              className={`block border-b border-linha px-5 py-4 text-[15px] font-medium ${caminho === i.href ? "text-ouro" : "text-inkDim"}`}>
+              className={`block border-b border-linha px-5 py-4 text-[15px] font-medium ${caminho === i.href || i.href === "/feirao" ? "text-ouro" : "text-inkDim"}`}>
               {i.label}
             </Link>
           ))}
