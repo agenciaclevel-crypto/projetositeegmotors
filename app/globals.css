@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Tokens da marca — EG Motors.
+
+   Grafite com dourado: a mesma dupla do site anterior da loja, das artes
+   e da fachada. O grafite carrega a vitrine (foto de carro rende mais no
+   escuro), o dourado manda na ação e o marfim é o texto. Cantos retos e
+   título em caixa-alta condensada (Oswald). Fundo liso, sem grade:
+   seção se separa por linha.
+   ============================================================ */
+
+:root {
+  --marca-fundo: #0E0F12;
+  --marca-fundo-rgb: 14, 15, 18;
+  --marca-superficie: #16181D;
+  --marca-superficie-2: #1D2027;
+  --marca-linha: #2C303A;
+  --marca-linha-forte: #3D4250;
+
+  --marca-tinta: #F3F0E9;
+  --marca-texto: #C2C4CC;
+  --marca-texto-suave: #8E929E;
+
+  --marca-cor: #C7A25C;
+  --marca-cor-forte: #9A742F;
+  --marca-cor-brilho: #E7D6AE;
+  /* Texto EM CIMA do dourado: grafite (7,9:1). Branco dá 2,4:1 e reprova. */
+  --marca-cor-tinta: #0E0F12;
+  /* Dourado como TEXTO sobre o grafite: 7,9:1. */
+  --marca-cor-texto: #C7A25C;
+  --marca-cor-suave: rgba(199, 162, 92, 0.12);
+  --marca-cor-borda: rgba(199, 162, 92, 0.38);
+  /* O degradê das placas e botões (o mesmo das artes do feirão). */
+  --marca-ouro: linear-gradient(100deg, #A87E36 0%, #F0DDA2 42%, #C7A25C 68%, #9A742F 100%);
+
+  --marca-ok: #2BB673;
+  --marca-atencao: #E8A33D;
+
+  --fonte-titulo: "Oswald";
+  --fonte-corpo: "Inter";
+  --fonte-mono: "JetBrains Mono";
+
+  /* Cantos retos. --raio-g é o de botão e campo de busca. */
+  --raio-p: 3px;
+  --raio-m: 3px;
+  --raio-g: 3px;
+  --raio-gg: 4px;
+
+  --sombra: 0 14px 34px rgba(0, 0, 0, .45);
+  --curva: cubic-bezier(.2, .7, .3, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--marca-fundo);
+  color: var(--marca-texto);
+  font-family: var(--fonte-corpo), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--marca-cor); color: var(--marca-cor-tinta); }
+
+:focus-visible {
+  outline: 2px solid var(--marca-cor);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Número de preço e ficha: tabular pra coluna não dançar ao rolar. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--fonte-mono), ui-monospace, monospace;
+  /* O espaço da mono é largo: sem isso "R$   167.900" abre um vão. */
+  word-spacing: -.18em;
+}
+
+.olho {
+  font-family: var(--fonte-mono), ui-monospace, monospace;
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase;
+  color: var(--marca-texto-suave);
+}
+
+.cartao {
+  background: var(--marca-superficie);
+  border: 1px solid var(--marca-linha);
+  border-radius: var(--raio-gg);
+}
+
+/* Elevação no hover só onde é clicável, e curta: vitrine não é carrossel
+   de efeito, é lista que a pessoa percorre rápido. */
+.clicavel { transition: transform .18s var(--curva), border-color .18s var(--curva), box-shadow .18s var(--curva); }
+.clicavel:hover { transform: translateY(-3px); border-color: var(--marca-cor); box-shadow: var(--sombra); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .clicavel, .clicavel:hover { transition: none; transform: none; }
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+.sobe { animation: sobe .4s var(--curva) both; }
+@keyframes sobe { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Título da EG: Oswald em caixa-alta. O !important vence o
+   letter-spacing negativo que as seções da base escrevem em linha
+   (feito pra fonte geométrica; em condensada caixa-alta aperta demais). */
+.font-titulo { text-transform: uppercase; letter-spacing: .025em !important; font-weight: 600; }
+
+/* Fonte e placa das artes do feirão (só a página /feirao carrega a fonte). */
+.feirao { font-family: "Barlow Condensed", var(--fonte-titulo), sans-serif; font-style: italic; text-transform: uppercase; }
+.ouro { background: var(--marca-ouro); color: #0E0F13; }
+.fio-ouro { display: block; height: 1px; width: 26px; background: var(--marca-cor); }
