@@ -5,11 +5,14 @@ import { CheckCircle2 } from "lucide-react";
 import { criarLead } from "@/lib/supabase";
 import { eventoLead } from "@/lib/rastreio";
 import { CRM_ATENDIMENTO, FEIRAO, feiraoEncerrado } from "@/lib/feirao";
+import { EVENTO_CARRO } from "@/components/VitrineFeirao";
 
-type Opcao = { id: string; nome: string };
+type Opcao = { id: string; nome: string; preco?: string; foto?: string | null };
 
 const PAGAMENTOS = ["Financiamento", "À vista", "Troca + diferença", "Consórcio"] as const;
 const PERIODOS = ["Manhã", "Tarde", "Noite"] as const;
+
+const OURO = "linear-gradient(100deg, #A87E36 0%, #F0DDA2 42%, #C7A25C 68%, #9A742F 100%)";
 
 const campo =
   "w-full rounded border border-linha bg-bg1 px-3 py-2.5 text-sm text-ink outline-none focus:border-ouro";
@@ -50,6 +53,22 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
     abertoEm.current = Date.now();
     setEncerrado(feiraoEncerrado());
   }, []);
+
+  // Carro escolhido na vitrine da página cai direto aqui.
+  useEffect(() => {
+    const ouvir = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; origem?: string }>).detail;
+      if (d?.origem === "vitrine") setCarro(d.id ?? "");
+    };
+    window.addEventListener(EVENTO_CARRO, ouvir);
+    return () => window.removeEventListener(EVENTO_CARRO, ouvir);
+  }, []);
+
+  function trocarCarro(id: string) {
+    setCarro(id);
+    window.dispatchEvent(new CustomEvent(EVENTO_CARRO, { detail: { id, origem: "formulario" } }));
+  }
+  const carroEscolhido = carros.find((c) => c.id === carro) ?? null;
 
   const digitos = telefone.replace(/\D/g, "");
   const valido = nome.trim().length > 2 && digitos.length >= 10 && digitos.length <= 13 && aceite && troca !== null;
@@ -125,9 +144,9 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
   if (estado === "ok") {
     const diaInfo = FEIRAO.dias.find((d) => d.data === dia);
     return (
-      <div className="rounded border border-ouro/60 bg-card p-7 text-center sobe">
+      <div className="rounded-lg border border-ouro/60 bg-card p-7 text-center sobe">
         <CheckCircle2 className="mx-auto text-ouro" size={36} />
-        <p className="mt-4 font-display text-2xl uppercase tracking-[0.03em]">
+        <p className="font-[family-name:var(--fonte-feirao)] italic uppercase mt-4 text-[32px] font-black leading-none">
           Cadastro confirmado, {nome.trim().split(" ")[0]}!
         </p>
         <p className="mt-3 text-sm leading-relaxed text-inkDim">
@@ -149,8 +168,10 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
   }
 
   return (
-    <div data-formulario="feirao" className="rounded border border-linha bg-card p-5 sm:p-7">
-      <div className="mb-5 font-mono text-[10px] tracking-[0.16em] text-ouro">GARANTA SEU ATENDIMENTO</div>
+    <div data-formulario="feirao" className="relative overflow-hidden rounded-lg border border-ouro/40 bg-card p-5 shadow-[0_24px_70px_rgba(0,0,0,.5)] sm:p-7">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: OURO }} />
+      <p className="font-[family-name:var(--fonte-feirao)] italic uppercase text-[30px] font-black leading-none">Garanta sua <span className="text-ouro">condição exclusiva</span></p>
+      <p className="mb-5 mt-2 text-xs text-inkDim">Cadastro rápido. A loja confirma seu horário pelo WhatsApp.</p>
 
       {/* armadilha de robô: invisível para pessoas */}
       <input
@@ -181,7 +202,7 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
           {FEIRAO.dias.map((d) => (
             <button key={d.data} type="button" onClick={() => setDia(d.data)}
               className={`rounded border px-2 py-3 text-center transition-colors ${dia === d.data ? "border-ouro bg-ouro/10 text-ink" : "border-linha bg-bg1 text-inkDim hover:border-inkFaint"}`}>
-              <span className="block font-display text-2xl leading-none">{d.dia}</span>
+              <span className="font-[family-name:var(--fonte-feirao)] italic uppercase block text-[32px] font-black leading-none">{d.dia}</span>
               <span className="mt-1 block text-[11px] uppercase tracking-[0.1em]">{d.semana}</span>
             </button>
           ))}
@@ -196,15 +217,33 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
         </div>
       </div>
 
-      <label className="mt-5 block">
+      <div className="mt-5">
         <span className={rotulo}>CARRO DE INTERESSE</span>
-        <select value={carro} onChange={(e) => setCarro(e.target.value)} className={campo}>
+        {carroEscolhido && (
+          <div className="mb-2 flex items-center gap-3 rounded border border-ouro/60 bg-ouro/10 p-2">
+            {carroEscolhido.foto && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={carroEscolhido.foto} alt="" className="h-12 w-16 shrink-0 rounded object-cover" />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-ink">{carroEscolhido.nome}</span>
+              {carroEscolhido.preco && <span className="text-xs text-ouro">{carroEscolhido.preco}</span>}
+            </span>
+            <button type="button" onClick={() => trocarCarro("")} className="shrink-0 px-2 text-xs text-inkDim underline">
+              trocar
+            </button>
+          </div>
+        )}
+        <select value={carro} onChange={(e) => trocarCarro(e.target.value)} aria-label="Carro de interesse" className={campo}>
           <option value="">Ainda vou escolher na loja</option>
           {carros.map((c) => (
             <option key={c.id} value={c.id}>{c.nome}</option>
           ))}
         </select>
-      </label>
+        {!carroEscolhido && carros.length > 0 && (
+          <a href="#estoque" className="mt-1.5 inline-block text-xs text-ouro underline">Ver os carros com foto e escolher</a>
+        )}
+      </div>
 
       <div className="mt-5">
         <span className={rotulo}>COMO PRETENDE PAGAR?</span>
@@ -246,8 +285,9 @@ export default function FormFeirao({ lojaId, carros }: { lojaId: string; carros:
       )}
 
       <button onClick={enviar} disabled={!valido || estado === "enviando"} data-rastreio="feirao-cadastro"
-        className="mt-5 w-full rounded bg-ouro py-3.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-bg0 sm:text-sm sm:tracking-[0.08em] transition-opacity disabled:opacity-40">
-        {estado === "enviando" ? "Enviando..." : "Quero meu atendimento no feirão"}
+        style={{ background: OURO }}
+        className="font-[family-name:var(--fonte-feirao)] italic uppercase mt-5 w-full rounded-full py-3 text-[22px] font-extrabold tracking-[0.03em] text-[#0E0F13] transition-opacity disabled:opacity-40">
+        {estado === "enviando" ? "Enviando..." : "Garantir minha condição"}
       </button>
       {!valido && (
         <p className="mt-2 text-center text-[11px] text-inkFaint">Preencha nome, WhatsApp, troca e a autorização para enviar.</p>
