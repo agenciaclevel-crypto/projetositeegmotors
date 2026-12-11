@@ -171,21 +171,18 @@ export default async function Feirao() {
             </a>
             <p className="mt-3 text-[11px] uppercase tracking-[0.34em] text-inkDim">egmotorsrn.com</p>
 
-            {/* a foto das artes, fundida no preto */}
-            <div className="relative -mx-5 mt-4 sm:mx-0">
+            {/* a equipe em frente à loja */}
+            <div className="relative mt-6 overflow-hidden rounded-lg border border-ouro/30">
               <Image
-                src="/feirao/carro.webp"
-                alt="Seminovo no salão da EG Motors"
-                width={1080}
-                height={660}
+                src="/feirao/equipe-fachada.webp"
+                alt="Equipe da EG Motors em frente à fachada da loja"
+                width={1600}
+                height={901}
                 priority
                 sizes="(min-width: 1024px) 600px, 100vw"
                 className="h-auto w-full"
-                style={{
-                  maskImage: "linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 100%)",
-                }}
               />
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#0E0F13]/70 to-transparent" />
             </div>
           </div>
 
@@ -253,15 +250,8 @@ export default async function Feirao() {
       {/* ---------- a equipe ---------- */}
       <section className="mx-auto max-w-[1180px] px-5 pb-16">
         <TituloSecao sobre="EG Motors">A equipe que te espera</TituloSecao>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {[
-            { src: "/feirao/equipe-fachada.webp", alt: "Equipe da EG Motors em frente à fachada da loja" },
-            { src: "/feirao/equipe-patio.webp", alt: "Equipe da EG Motors no pátio da loja" },
-          ].map((f) => (
-            <div key={f.src} className="relative aspect-[16/9] overflow-hidden rounded-lg border border-ouro/30">
-              <Image src={f.src} alt={f.alt} fill sizes="(min-width: 768px) 580px, 100vw" className="object-cover" />
-            </div>
-          ))}
+        <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-lg border border-ouro/30 md:aspect-[21/9]">
+          <Image src="/feirao/equipe-patio.webp" alt="Equipe da EG Motors no pátio da loja" fill sizes="(min-width: 1180px) 1140px, 100vw" className="object-cover object-[50%_45%]" />
         </div>
       </section>
 
