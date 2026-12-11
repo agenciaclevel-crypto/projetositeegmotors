@@ -250,6 +250,21 @@ export default async function Feirao() {
         </div>
       </section>
 
+      {/* ---------- a equipe ---------- */}
+      <section className="mx-auto max-w-[1180px] px-5 pb-16">
+        <TituloSecao sobre="EG Motors">A equipe que te espera</TituloSecao>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {[
+            { src: "/feirao/equipe-fachada.webp", alt: "Equipe da EG Motors em frente à fachada da loja" },
+            { src: "/feirao/equipe-patio.webp", alt: "Equipe da EG Motors no pátio da loja" },
+          ].map((f) => (
+            <div key={f.src} className="relative aspect-[16/9] overflow-hidden rounded-lg border border-ouro/30">
+              <Image src={f.src} alt={f.alt} fill sizes="(min-width: 768px) 580px, 100vw" className="object-cover" />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ---------- onde ---------- */}
       <section className="mx-auto max-w-[1180px] px-5 pb-4">
         <div className="grid overflow-hidden rounded-lg border border-ouro/30 bg-[#0E0F13] md:grid-cols-[.9fr_1.1fr]">
